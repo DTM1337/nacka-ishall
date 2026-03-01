@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Allmänhetens åkning · Nacka</title>
+<style>
+  :root {
+    --accent: #4db8ea;
+    --green:  #2ed87a;
+    --amber:  #f5b942;
+    --red:    #ff5555;
+    --bg:     #08111f;
+    --card:   rgba(255,255,255,.055);
+    --border: rgba(255,255,255,.09);
+    --text:   #e4f2fb;
+    --muted:  rgba(228,242,251,.4);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* ── Background ── */
+  .bg {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+    background:
+      radial-gradient(ellipse 120% 55% at 5% 0%, rgba(20,85,164,.4) 0%, transparent 55%),
+      radial-gradient(ellipse 70% 55% at 95% 95%, rgba(77,184,234,.15) 0%, transparent 55%),
+      linear-gradient(180deg, #0a1828 0%, #08111f 100%);
+  }
+  .grid-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(77,184,234,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(77,184,234,.035) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  /* Floating flakes */
+  .flake {
+    position: absolute; top: -2em;
+    color: rgba(200,232,248,.12);
+    animation: fall linear infinite;
+    pointer-events: none; user-select: none;
+  }
+  @keyframes fall {
+    0%   { transform: translateY(-2em) rotate(0deg); opacity: 0; }
+    6%   { opacity: 1; }
+    94%  { opacity: .4; }
+    100% { transform: translateY(110vh) rotate(540deg); opacity: 0; }
+  }
+
+  /* ── Page ── */
+  .page {
+    position: relative; z-index: 1;
+    max-width: 430px; margin: 0 auto;
+    padding: 0 16px calc(48px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* ── Header ── */
+  header {
+    padding-top: calc(56px + env(safe-area-inset-top, 0px));
+    padding-bottom: 30px;
+    text-align: center;
+  }
+  .skate-icon {
+    width: 74px; height: 74px; margin: 0 auto 16px;
+    background: linear-gradient(135deg, rgba(77,184,234,.22), rgba(20,85,164,.32));
+    border: 1px solid rgba(77,184,234,.32);
+    border-radius: 22px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem;
+    box-shadow: 0 8px 36px rgba(77,184,234,.14);
+    animation: bob 4s ease-in-out infinite;
+  }
+  @keyframes bob { 0%,100%{ transform: translateY(0) rotate(-2deg); } 50%{ transform: translateY(-7px) rotate(2deg); } }
+
+  h1 {
+    font-size: 2.05rem; line-height: 1.1;
+    font-weight: 700; letter-spacing: -.025em;
+    color: #fff;
+    text-shadow: 0 0 40px rgba(77,184,234,.25);
+  }
+  h1 em { font-style: italic; color: var(--accent); font-weight: 600; }
+  .subhead {
+    margin-top: 9px;
+    font-size: .72rem; font-weight: 500;
+    letter-spacing: .15em; text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ── Status ── */
+  .status-row {
+    display: flex; justify-content: center; margin-bottom: 22px;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,.055);
+    border: 1px solid var(--border);
+    border-radius: 20px; padding: 5px 13px 5px 9px;
+    font-size: .72rem; color: var(--muted); letter-spacing: .04em;
+  }
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+    background: var(--green); box-shadow: 0 0 7px var(--green);
+    animation: pulse 2.2s ease-in-out infinite;
+  }
+  .dot.stale { background: var(--amber); box-shadow: 0 0 7px var(--amber); animation: none; }
+  .dot.error { background: var(--red);   box-shadow: 0 0 7px var(--red);   animation: none; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+  /* ── Today card ── */
+  .today-card {
+    background: linear-gradient(135deg, rgba(77,184,234,.17), rgba(20,85,164,.28));
+    border: 1px solid rgba(77,184,234,.3);
+    border-radius: 22px; padding: 22px 24px;
+    margin-bottom: 14px; position: relative; overflow: hidden;
+    box-shadow: 0 10px 44px rgba(0,0,0,.38);
+  }
+  .today-card::after {
+    content: '⛸'; position: absolute; right: 16px; bottom: -10px;
+    font-size: 5.5rem; opacity: .055; line-height: 1; pointer-events: none;
+  }
+  .today-label {
+    font-size: .65rem; font-weight: 600;
+    letter-spacing: .14em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 5px;
+  }
+  .today-dayname {
+    font-size: 1rem; font-weight: 500; color: rgba(255,255,255,.65);
+  }
+  .today-time {
+    font-size: 2.6rem; font-weight: 800;
+    letter-spacing: -.04em; color: #fff; line-height: 1.05; margin-top: 3px;
+  }
+  .today-time.closed {
+    font-size: 1.25rem; font-weight: 400; color: rgba(255,255,255,.38);
+  }
+  .session-stack { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+  .session-badge {
+    display: inline-flex; align-items: center; gap: 9px;
+    background: rgba(77,184,234,.16); border: 1px solid rgba(77,184,234,.26);
+    border-radius: 9px; padding: 6px 14px;
+    font-size: .9rem; font-weight: 600; color: var(--accent); width: fit-content;
+  }
+  .hall-tag {
+    font-size: .68rem; font-weight: 400; color: rgba(255,255,255,.42);
+  }
+
+  /* ── Week section ── */
+  .section-label {
+    font-size: .65rem; font-weight: 600;
+    letter-spacing: .15em; text-transform: uppercase;
+    color: var(--muted); margin: 24px 0 11px 3px;
+  }
+  .day-list { display: flex; flex-direction: column; gap: 9px; }
+
+  .day-row {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 15px; padding: 13px 17px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .day-row.is-today {
+    background: rgba(77,184,234,.1);
+    border-color: rgba(77,184,234,.35);
+  }
+  .day-row.is-closed { opacity: .36; }
+
+  .day-name { font-size: .95rem; font-weight: 500; }
+  .day-date { font-size: .72rem; color: var(--muted); margin-top: 2px; }
+  .day-row.is-today .day-name { color: var(--accent); }
+
+  .time-display { text-align: right; }
+  .time-single { font-size: .95rem; font-weight: 600; color: #fff; }
+  .time-closed  { font-size: .82rem; font-weight: 400; color: var(--muted); }
+  .time-multi   { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+  .time-chip {
+    background: rgba(77,184,234,.12); border: 1px solid rgba(77,184,234,.2);
+    border-radius: 6px; padding: 2px 10px;
+    font-size: .8rem; font-weight: 600; color: var(--accent);
+  }
+  .day-row.is-today .time-chip {
+    background: rgba(77,184,234,.22); border-color: rgba(77,184,234,.35);
+  }
+
+  /* ── No data ── */
+  .no-data {
+    background: rgba(245,185,66,.07); border: 1px solid rgba(245,185,66,.22);
+    border-radius: 16px; padding: 28px 24px; text-align: center;
+  }
+  .no-data p { font-size: .88rem; line-height: 1.7; color: rgba(255,220,140,.75); }
+  .no-data a { color: var(--accent); }
+
+  /* ── Footer ── */
+  footer {
+    margin-top: 32px; text-align: center;
+    font-size: .68rem; color: var(--muted); letter-spacing: .03em;
+  }
+  footer a { color: rgba(77,184,234,.4); text-decoration: none; }
+  footer a:hover { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="bg">
+  <div class="grid-bg"></div>
+</div>
+
+<div class="page">
+  <header>
+    <div class="skate-icon">⛸️</div>
+    <h1>Allmänhetens<br><em>åkning</em></h1>
+    <p class="subhead">Nacka kommun</p>
+  </header>
+
+  <div class="status-row">
+    <div class="pill" id="pill">
+      <span class="dot" id="dot"></span>
+      <span id="status-txt">Laddar…</span>
+    </div>
+  </div>
+
+  <div id="app"></div>
+
+  <footer>
+    <a href="https://nacka.rbok.se/informationstavla?id=a4d7b5df-2c80-409f-ac9d-da8d6366284b" target="_blank">nacka.rbok.se</a>
+    &nbsp;·&nbsp; Uppdateras 2&times;/dygn
+  </footer>
+</div>
+
+<script>
+/* ── Snowflakes ── */
+const bg = document.querySelector('.bg');
+const syms = ['❄','❅','✦','✧','·','*'];
+for (let i = 0; i < 22; i++) {
+  const f = document.createElement('span');
+  f.className = 'flake';
+  f.textContent = syms[i % syms.length];
+  f.style.cssText = `left:${(i*4.3+1)%100}%;font-size:${.5+((i*.18)%1.3)}rem;animation-duration:${14+(i*1.2)%22}s;animation-delay:${-(i*1.05)%25}s`;
+  bg.appendChild(f);
+}
+
+/* ── Helpers ── */
+const DAYS   = ['Söndag','Måndag','Tisdag','Onsdag','Torsdag','Fredag','Lördag'];
+const MONTHS = ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+const fmtDate = d => `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+
+function setStatus(state, txt) {
+  document.getElementById('dot').className = 'dot' + (state !== 'ok' ? ' ' + state : '');
+  document.getElementById('status-txt').textContent = txt;
+}
+
+/* ── Render ── */
+function render(data) {
+  const now    = new Date();
+  const today  = now.getDay();
+  const app    = document.getElementById('app');
+
+  // Status-rad
+  const updated = new Date(data.updatedAt);
+  const minsAgo = Math.round((now - updated) / 60000);
+  const hoursAgo = Math.round(minsAgo / 60);
+  const ageStr = minsAgo < 2 ? 'just nu' :
+                 minsAgo < 60 ? `${minsAgo} min sedan` :
+                 hoursAgo < 24 ? `${hoursAgo} h sedan` :
+                 `${Math.round(hoursAgo/24)} d sedan`;
+  const isStale = minsAgo > 14 * 60; // > 14h = varning
+  setStatus(isStale ? 'stale' : 'ok', `Uppdaterad ${ageStr}`);
+
+  if (!data.sessions || data.sessions.length === 0) {
+    app.innerHTML = `
+      <div class="no-data">
+        <p>Inga tider hittades vid senaste crawl.<br>
+        Kontrollera <a href="${data.source}" target="_blank">källsidan</a> manuellt,<br>
+        eller kör <code>node crawl.js</code> igen.</p>
+      </div>`;
+    return;
+  }
+
+  // Gruppera per dag
+  const byDow = {};
+  for (const s of data.sessions) {
+    if (!(s.dow in byDow)) byDow[s.dow] = [];
+    byDow[s.dow].push(s);
+  }
+
+  // Sortera: börja med idag
+  const dows = Object.keys(byDow).map(Number)
+    .sort((a, b) => ((a - today + 7) % 7) - ((b - today + 7) % 7));
+
+  /* Today hero card */
+  const todayEntries = byDow[today];
+  let todayHtml = '';
+  if (todayEntries) {
+    const times = todayEntries.filter(e => e.open);
+    let timeHtml;
+    if (!times.length) {
+      timeHtml = `<div class="today-time closed">Stängt idag</div>`;
+    } else if (times.length === 1) {
+      timeHtml = `<div class="today-time">${times[0].open} – ${times[0].close}</div>`;
+    } else {
+      timeHtml = `<div class="session-stack">` +
+        times.map(t =>
+          `<div class="session-badge">${t.open} – ${t.close}${t.hall ? `<span class="hall-tag">${t.hall}</span>` : ''}</div>`
+        ).join('') + `</div>`;
+    }
+    todayHtml = `
+      <div class="today-card">
+        <div class="today-label">Idag</div>
+        <div class="today-dayname">${DAYS[today]}, ${fmtDate(now)}</div>
+        ${timeHtml}
+      </div>`;
+  }
+
+  /* Veckolista */
+  const rows = dows.map(dow => {
+    const diff = (dow - today + 7) % 7;
+    const d = new Date(now);
+    d.setDate(d.getDate() + diff);
+    const entries = byDow[dow].filter(e => e.open);
+    const isToday = diff === 0;
+    const closed  = entries.length === 0;
+
+    let timeHtml;
+    if (closed) {
+      timeHtml = `<div class="time-closed">Stängt</div>`;
+    } else if (entries.length === 1) {
+      timeHtml = `<div class="time-single">${entries[0].open}–${entries[0].close}</div>`;
+    } else {
+      timeHtml = `<div class="time-multi">` +
+        entries.map(e => `<div class="time-chip">${e.open}–${e.close}</div>`).join('') +
+        `</div>`;
+    }
+
+    return `
+      <div class="day-row${isToday ? ' is-today' : ''}${closed ? ' is-closed' : ''}">
+        <div>
+          <div class="day-name">${DAYS[dow]}</div>
+          <div class="day-date">${fmtDate(d)}</div>
+        </div>
+        <div class="time-display">${timeHtml}</div>
+      </div>`;
+  }).join('');
+
+  app.innerHTML = todayHtml +
+    `<div class="section-label">Veckans tider</div>
+     <div class="day-list">${rows}</div>`;
+}
+
+/* ── Ladda schedule.json ── */
+fetch('schedule.json?t=' + Date.now())
+  .then(r => {
+    if (!r.ok) throw new Error('schedule.json saknas');
+    return r.json();
+  })
+  .then(render)
+  .catch(err => {
+    setStatus('error', 'Ingen data');
+    document.getElementById('app').innerHTML = `
+      <div class="no-data">
+        <p>⚠️ <strong>schedule.json saknas.</strong><br>
+        Kör <code>node crawl.js</code> för att hämta schemat.<br><br>
+        ${err.message}</p>
+      </div>`;
+  });
+</script>
+</body>
+</html>
